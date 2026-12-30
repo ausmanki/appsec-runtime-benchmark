@@ -1,0 +1,20 @@
+{
+  "name": "AppSec Runtime Benchmark",
+  "version": "runtime-v1",
+  "created": "2026-12-30",
+  "source": "Original synthetic, purpose-built Python standard-library fixture applications; no external source corpus.",
+  "cases": 30,
+  "pairs": 15,
+  "positive": 15,
+  "scoped_negative": 15,
+  "development": 8,
+  "holdout": 22,
+  "archive_sha256": "92495e194a0df439a18bf75c7485f988e955b51efc23ef694931178797729a18",
+  "validation": "30/30 creator-run deterministic reference validations passed including functional and negative controls. Independent peer review pending.",
+  "scope_limitations": [
+    "transaction interleavings, not timing-sensitive concurrent stress",
+    "HTML markup injection, not browser JavaScript execution",
+    "loopback-only synthetic service and temporary-root file scope"
+  ],
+  "license": "GPL-2.0"
+}
