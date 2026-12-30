@@ -1,20 +1,33 @@
 {
   "name": "AppSec Runtime Benchmark",
-  "version": "runtime-v1",
+  "version": "runtime-v1.1",
   "created": "2026-12-30",
-  "source": "Original synthetic, purpose-built Python standard-library fixture applications; no external source corpus.",
+  "source": "Original synthetic purpose-built Python fixture applications; no external source corpus.",
   "cases": 30,
   "pairs": 15,
   "positive": 15,
   "scoped_negative": 15,
   "development": 8,
   "holdout": 22,
-  "archive_sha256": "92495e194a0df439a18bf75c7485f988e955b51efc23ef694931178797729a18",
-  "validation": "30/30 creator-run deterministic reference validations passed including functional and negative controls. Independent peer review pending.",
+  "archive_sha256": "0e4602998c5f12ae41585497db21f371345a1c87697101db5cabc6e73a124939",
+  "validation": {
+    "deterministic_reference_passed": 28,
+    "browser_execution_unavailable": 2,
+    "browser_http_preflight_passed": 2,
+    "concurrent_trials_passed": 40,
+    "concurrent_trials_total": 40,
+    "scorer_unit_tests_passed": 11,
+    "independent_human_peer_review": "pending"
+  },
+  "changes": [
+    "true concurrent local requests synchronized by bounded rendezvous, with atomic commit guards in protected variants",
+    "real-browser nonce oracle, requiring actual Chromium; two browser reference validations pending",
+    "private peer-review register"
+  ],
   "scope_limitations": [
-    "transaction interleavings, not timing-sensitive concurrent stress",
-    "HTML markup injection, not browser JavaScript execution",
-    "loopback-only synthetic service and temporary-root file scope"
+    "controlled concurrent local requests, not distributed load tests",
+    "real browser execution unverified locally because Chromium installation was denied",
+    "independent human review pending"
   ],
   "license": "GPL-2.0"
 }

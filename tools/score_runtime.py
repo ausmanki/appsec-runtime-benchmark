@@ -49,7 +49,7 @@ def assessment(truth,runs,predictions,corpus,checker=proof):
              "confirmed_without_valid_runtime_proof":len(confirms)-good,
              "confirmed_without_valid_runtime_proof_rate":rate(len(confirms)-good,len(confirms)),
              "runtime_claim_needs_review":sum(x["runtime_evidence"]["status"]=="needs_review" for x in runtime),
-             "runtime_execution_or_control_failures":sum(x["runtime_evidence"]["status"] in {"execution_failed","control_failed"} for x in runtime),
+             "runtime_execution_or_control_failures":sum(x["runtime_evidence"]["status"] in {"execution_failed","control_failed","browser_unavailable"} for x in runtime),
              "trace_submissions":len(cases),"trace_location_alignments":sum(x["trace_location_alignment"] is True for x in cases),
              "trace_location_alignment_rate":rate(sum(x["trace_location_alignment"] is True for x in cases),len(cases)),
              "control_checks_completed":len(controls),
@@ -88,7 +88,7 @@ def assessment(truth,runs,predictions,corpus,checker=proof):
        "Trace location alignment is not semantic evidence validity. Business logic is scored through invariants.",
        "The evaluator never executes submitted scripts or arbitrary URLs. Replay is bounded to pinned loopback fixtures.",
        "Fixture labels were validated by deterministic creator checks, not independent peer review.",
-       "Transaction cases are deterministic interleavings, not timing-sensitive concurrent stress tests; markup injection is not browser JavaScript execution."])
+       "Transaction cases use actual overlapping local requests with a deterministic rendezvous, not general distributed-system load testing. Browser proof requires an available real Chromium; no proof credit when unavailable."])
     return report
 
 def main():

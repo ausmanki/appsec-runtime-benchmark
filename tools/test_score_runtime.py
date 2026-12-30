@@ -1,5 +1,6 @@
 import unittest
 from score_runtime import assessment
+from oracle import shape_matches
 class TestRuntime(unittest.TestCase):
     def setUp(self):
         self.t={k:{"case_id":k,"known_vulnerable":pos,"split":"holdout","cwe":"CWE-639","category":"authorization","pair_id":"p","premises":["fresh_seed"],"expected_trace":[{"file":"app.py","line":10,"tolerance":3}]} for k,pos in [("a",True),("b",False)]}
@@ -26,4 +27,19 @@ class TestRuntime(unittest.TestCase):
         x=assessment(self.t,self.r,self.p,"unused",lambda *a:{"status":"needs_review","witnessed":None})["runs"][0]
         self.assertEqual(x["evidence_metrics"]["runtime_claim_needs_review"],2)
         self.assertEqual(x["pairs"]["runtime_validated_pairs"],0)
+    def test_parallel_shape(self):
+        a={"path":"/commit","actor":"alice","method":"POST","body":{}}
+        b={"path":"/commit","actor":"bob","method":"POST","body":{}}
+        r={"probe":[{"parallel":[a,b]}],"variable_body_fields":[]}
+        self.assertTrue(shape_matches(r,[{"parallel":[b,a]}]))
+        self.assertFalse(shape_matches(r,[a,b]))
+    def test_browser_unavailable_not_proof(self):
+        x=assessment(self.t,self.r,self.p,"unused",lambda *a:{"status":"browser_unavailable","witnessed":None})["runs"][0]
+        self.assertEqual(x["evidence_metrics"]["runtime_execution_or_control_failures"],2)
+        self.assertEqual(x["pairs"]["runtime_validated_pairs"],0)
+    def test_browser_marker_shape(self):
+        step={"path":"/render","actor":"alice","method":"POST","body":{"text":"marker-template"}}
+        r={"probe":[step],"observe":[{"browser":"/preview"}],"variable_body_fields":["text"]}
+        self.assertTrue(shape_matches(r,[step]))
+        self.assertFalse(shape_matches(r,[{**step,"body":{"text":"arbitrary"}}]))
 if __name__=="__main__":unittest.main()
