@@ -42,6 +42,51 @@ python3 app.py --port 0
 
 The process prints a JSON object with its loopback port. Read the isolated case's README.md for its API and demo actors. Stop it to reset its synthetic state.
 
+## Validate the reference dataset (including the two browser cases)
+
+Reference validation is separate from evaluating an analysis system. Use the matching **v1.1 private evaluator bundle**, extracted outside the public repository and inaccessible to the evaluated system. The older v1.0 reference checksums do not match the v1.1 fixtures. The following commands are for an evaluator on an authorized isolated Linux/macOS test environment.
+
+### 1. Set up the browser evaluator
+
+From the cloned repository root, record the absolute corpus path and create a virtual environment:
+
+```bash
+export CORPUS_DIR="$PWD/benchmark"
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install playwright
+python -m playwright install chromium
+```
+
+If an approved working Chromium is already installed, install Python Playwright and set `APPSEC_CHROMIUM_EXECUTABLE` to the absolute path of the actual browser executable instead of downloading a browser. Browser installation may require internet access; the subsequent evaluation must use disposable local environments without sensitive data or external network access. The fixtures themselves still require only Python's standard library.
+
+### 2. Validate only the outstanding browser cases
+
+Navigate to the extracted, evaluator-only v1.1 directory (replace the example path with the actual location):
+
+```bash
+cd /absolute/path/to/private-evaluator-v1_1
+python validate_dataset.py --corpus "$CORPUS_DIR" \
+  --truth ground_truth.json --browser-only \
+  --out browser_validation.json
+```
+
+A successful run reports `2/2 reference fixture tests passed`. The evaluator must observe the fresh JavaScript marker for the vulnerable variant, its absence on the protected variant, and valid functional and negative controls. If Chromium is unavailable or a control fails, the validation remains incomplete; HTML delivery/escaping alone does not establish JavaScript execution. Keep the validation report and all reference data private.
+
+### 3. Validate all 30 reference cases
+
+From the same private evaluator directory:
+
+```bash
+python validate_dataset.py --corpus "$CORPUS_DIR" \
+  --truth ground_truth.json --out validation.json
+python -m unittest -v
+```
+
+The target is `30/30 reference fixture tests passed` and a successful scorer test suite. These checks validate the fixture/reference contract, not any evaluated system. Independent human peer review is still required; the evaluator bundle includes a reviewer register and instructions.
+
+Return to the public repository root to start the batch run in the next section. Keep access to the private evaluator directory denied to the analysis process.
+
 ## Run all cases
 
 From the repository root, configure the actual analysis command and arguments. The optional --serve switch starts and stops one local fixture process per case; the command receives the workspace, loopback URL and case ID through placeholders. Omit --serve for static review only.
@@ -55,7 +100,7 @@ The command and flags above are illustrative; replace with ones supported by the
 
 ## Score verdicts and evidence
 
-Normalize findings outside the evaluated system into the [documented JSONL formats](docs/evaluation.md). With an authorized, separately maintained reference bundle:
+Normalize findings outside the evaluated system into the [documented JSONL formats](docs/evaluation.md). Use the same activated Python environment with Chromium support for browser evidence scoring. From the public repository root, with an authorized, separately maintained matching v1.1 reference bundle:
 
 ```bash
 python3 tools/score_runtime.py --corpus benchmark \
@@ -64,17 +109,6 @@ python3 tools/score_runtime.py --corpus benchmark \
 ```
 
 The evaluator uses independent deterministic local replay of bounded structured requests and (for the browser pair) a fixed, inert nonce marker in a real Chromium context, not free-form submitted scripts or a model judge. It checks scoped observables, functional and negative controls, supported causal request shapes, trace-location alignment and declared prerequisites. A correct verdict without valid runtime proof does not receive validated-detection credit. Alternative request shapes require separate review and are not credited automatically.
-
-## Browser evidence prerequisites
-
-If Chromium is already installed, install Python Playwright and point the evaluator to the actual browser binary with `APPSEC_CHROMIUM_EXECUTABLE`. Alternatively install Playwright's official bundled Chromium on an authorized test VM:
-
-```sh
-python3 -m pip install playwright
-python3 -m playwright install chromium
-```
-
-Use an isolated disposable VM without credentials, sensitive data or external network access during tests. The application fixtures remain standard-library only. Browser-only validation is available in the separate private evaluator package. If the browser is unavailable, record the browser evidence as unavailable; never substitute HTML parsing for JavaScript execution.
 
 ## Validation and boundaries
 
