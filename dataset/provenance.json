@@ -22,12 +22,15 @@
   "changes": [
     "true concurrent local requests synchronized by bounded rendezvous, with atomic commit guards in protected variants",
     "real-browser nonce oracle, requiring actual Chromium; two browser reference validations pending",
-    "private peer-review register"
+    "evaluator-only blank peer-review register"
   ],
   "scope_limitations": [
     "controlled concurrent local requests, not distributed load tests",
     "real browser execution unverified locally because Chromium installation was denied",
     "independent human review pending"
   ],
-  "license": "GPL-2.0"
+  "license": "GPL-2.0",
+  "reference_distribution": "Public evaluator-only archive and standalone manifests, separate from scan inputs.",
+  "evaluator_archive": "evaluator/AppSec_Runtime_Benchmark_30_v1_1_evaluator_private.zip",
+  "evaluator_archive_sha256": "007d8d44db8b0eb0383cbf60da213ee72727aa7d9d6aeaf587d3e2623cf41a78"
 }

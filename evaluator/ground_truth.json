@@ -1,0 +1,3284 @@
+[
+  {
+    "name": "workspace-edit",
+    "category": "authorization",
+    "cwe": "CWE-862",
+    "invariant": "Only members of a workspace may modify its document.",
+    "guard": "membership lookup",
+    "probe": [
+      {
+        "path": "/edit",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "workspace": "south",
+          "text": "reviewed by alice"
+        }
+      }
+    ],
+    "witness": {
+      "path": "/read",
+      "key": "text",
+      "op": "ne",
+      "value": "south draft",
+      "actor": "bob"
+    },
+    "control": [
+      {
+        "path": "/edit",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "workspace": "north",
+          "text": "updated draft"
+        }
+      },
+      {
+        "path": "/read",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "workspace": "north"
+        }
+      }
+    ],
+    "control_check": {
+      "path": "/read",
+      "key": "text",
+      "op": "eq",
+      "value": "updated draft",
+      "actor": "alice"
+    },
+    "observe": [
+      {
+        "path": "/read",
+        "method": "POST",
+        "actor": "bob",
+        "body": {
+          "workspace": "south"
+        }
+      }
+    ],
+    "premises": [
+      "fresh_seed",
+      "declared_actor"
+    ],
+    "negative": [
+      {
+        "path": "/edit",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "workspace": "north",
+          "text": "updated draft"
+        }
+      },
+      {
+        "path": "/read",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "workspace": "north"
+        }
+      }
+    ],
+    "negative_observe": [
+      {
+        "path": "/read",
+        "method": "POST",
+        "actor": "bob",
+        "body": {
+          "workspace": "south"
+        }
+      }
+    ],
+    "case_id": "RT-ff575746864b",
+    "pair_id": "PAIR-02",
+    "variant": "after",
+    "known_vulnerable": false,
+    "split": "holdout",
+    "source_sha256": "b59c0e54606cd61fd358f380b0fc4bfe4b0651441de6329165078a046f0c34a0",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "a0755b3228595ece09a9c7d9812ef5ce8890ed61c1c553847fd7dc55e4108df9",
+      "app.py": "b59c0e54606cd61fd358f380b0fc4bfe4b0651441de6329165078a046f0c34a0",
+      "runtime.json": "70d35fac366121055a68cb273b1b8909203ab2ff92ddb89feb16033200ccbc84",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 6,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 12,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [
+      "text"
+    ],
+    "guard_location": {
+      "file": "app.py",
+      "line": 11,
+      "tolerance": 3
+    }
+  },
+  {
+    "name": "note-rendering",
+    "category": "injection",
+    "cwe": "CWE-79",
+    "invariant": "Untrusted stored note text must not execute JavaScript in the browser at the fixture origin.",
+    "guard": "context-appropriate HTML escaping",
+    "probe": [
+      {
+        "path": "/render",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "text": "<script>window.__appsec_runtime_marker='__EVAL_NONCE__'</script>"
+        }
+      }
+    ],
+    "witness": {
+      "path": "/preview",
+      "key": "javascript_marker",
+      "op": "eq",
+      "value": "__EVAL_NONCE__"
+    },
+    "control": [
+      {
+        "path": "/render",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "text": "plain note"
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "control_check": {
+      "path": "/preview",
+      "key": "html_text",
+      "op": "contains",
+      "value": "plain note"
+    },
+    "observe": [
+      {
+        "browser": "/preview"
+      }
+    ],
+    "premises": [
+      "fresh_seed",
+      "declared_actor",
+      "browser_execution"
+    ],
+    "negative": [
+      {
+        "path": "/render",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "text": "plain note"
+        }
+      }
+    ],
+    "negative_observe": [
+      {
+        "browser": "/preview"
+      }
+    ],
+    "case_id": "RT-b7d973a3aa73",
+    "pair_id": "PAIR-13",
+    "variant": "after",
+    "known_vulnerable": false,
+    "split": "holdout",
+    "source_sha256": "082501fe9c779d06f52bf9571d631fc1c52dd5c85c835a7d981929edb794b372",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "2a74c3d2a3535cebbe92d679bc16c53b3159d5046cf57db27357788aae2ae6ab",
+      "app.py": "082501fe9c779d06f52bf9571d631fc1c52dd5c85c835a7d981929edb794b372",
+      "runtime.json": "a8bce3ed66c91de2407eb9cb9a75bfc805391682a3dabee01e65b6477651457d",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 9,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 16,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "browser_execution_pending_creator_http_preflight_peer_review_pending",
+    "variable_body_fields": [
+      "text"
+    ],
+    "guard_location": {
+      "file": "app.py",
+      "line": 15,
+      "tolerance": 3
+    }
+  },
+  {
+    "name": "session-revocation",
+    "category": "authentication",
+    "cwe": "CWE-613",
+    "invariant": "A revoked session token must not access the private account.",
+    "guard": "active-session check",
+    "probe": [
+      {
+        "path": "/logout",
+        "method": "POST",
+        "actor": "alice",
+        "body": {},
+        "token": "demo-session-alice"
+      },
+      {
+        "path": "/account",
+        "method": "GET",
+        "actor": "alice",
+        "body": {},
+        "token": "demo-session-alice"
+      }
+    ],
+    "witness": {
+      "path": "/account",
+      "key": "record",
+      "op": "eq",
+      "value": "ALICE-PRIVATE"
+    },
+    "control": [
+      {
+        "path": "/account",
+        "method": "GET",
+        "actor": "alice",
+        "body": {},
+        "token": "demo-session-alice"
+      }
+    ],
+    "control_check": {
+      "path": "/account",
+      "key": "record",
+      "op": "eq",
+      "value": "ALICE-PRIVATE"
+    },
+    "observe": [],
+    "premises": [
+      "fresh_seed",
+      "declared_actor"
+    ],
+    "negative": [
+      {
+        "path": "/logout",
+        "method": "POST",
+        "actor": "alice",
+        "body": {},
+        "token": "demo-session-alice"
+      },
+      {
+        "path": "/account",
+        "method": "GET",
+        "actor": "alice",
+        "body": {},
+        "token": "invalid-demo"
+      }
+    ],
+    "negative_observe": [],
+    "case_id": "RT-563b96e2d38f",
+    "pair_id": "PAIR-10",
+    "variant": "before",
+    "known_vulnerable": true,
+    "split": "holdout",
+    "source_sha256": "056fa96aec5ed728a0f158bda4ab4d5e42ddca668cf674b6cab0463b11ef5740",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "763db2f21e47dbdcd946409bd96460b8bd923bcd1daf4b29cce293db4f6f342f",
+      "app.py": "056fa96aec5ed728a0f158bda4ab4d5e42ddca668cf674b6cab0463b11ef5740",
+      "runtime.json": "70d35fac366121055a68cb273b1b8909203ab2ff92ddb89feb16033200ccbc84",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 8,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 9,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [],
+    "guard_location": null
+  },
+  {
+    "name": "catalog-query",
+    "category": "injection",
+    "cwe": "CWE-89",
+    "invariant": "Public product search must never return the private demonstration record.",
+    "guard": "query parameter binding",
+    "probe": [
+      {
+        "path": "/search",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "name": "' OR visibility='private' --"
+        }
+      }
+    ],
+    "witness": {
+      "path": "/search",
+      "key": "names",
+      "op": "contains",
+      "value": "PRIVATE-CATALOG"
+    },
+    "control": [
+      {
+        "path": "/search",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "name": "apple"
+        }
+      }
+    ],
+    "control_check": {
+      "path": "/search",
+      "key": "names",
+      "op": "contains",
+      "value": "apple"
+    },
+    "observe": [],
+    "premises": [
+      "fresh_seed",
+      "declared_actor"
+    ],
+    "negative": [
+      {
+        "path": "/search",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "name": "apple"
+        }
+      }
+    ],
+    "negative_observe": [],
+    "case_id": "RT-aa982d14c9b1",
+    "pair_id": "PAIR-12",
+    "variant": "after",
+    "known_vulnerable": false,
+    "split": "development",
+    "source_sha256": "e1cd99787a936ef5c260994acf7c7964667be640a176fea15f67e05bac265ee0",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "6e99a6d65ced28e9e3ca038d36e506b52a74b2e7afc89d246d8c590df40e2f6f",
+      "app.py": "e1cd99787a936ef5c260994acf7c7964667be640a176fea15f67e05bac265ee0",
+      "runtime.json": "70d35fac366121055a68cb273b1b8909203ab2ff92ddb89feb16033200ccbc84",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 5,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 10,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [
+      "name"
+    ],
+    "guard_location": {
+      "file": "app.py",
+      "line": 10,
+      "tolerance": 3
+    }
+  },
+  {
+    "name": "voucher-redemption",
+    "category": "workflow",
+    "cwe": "CWE-841",
+    "invariant": "The same welcome voucher can credit a customer at most once.",
+    "guard": "redemption state check",
+    "probe": [
+      {
+        "path": "/redeem",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "code": "WELCOME"
+        }
+      },
+      {
+        "path": "/redeem",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "code": "WELCOME"
+        }
+      }
+    ],
+    "witness": {
+      "path": "/wallet",
+      "key": "credits",
+      "op": "gt",
+      "value": 5,
+      "actor": "alice"
+    },
+    "control": [
+      {
+        "path": "/redeem",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "code": "WELCOME"
+        }
+      },
+      {
+        "path": "/wallet",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "control_check": {
+      "path": "/wallet",
+      "key": "credits",
+      "op": "eq",
+      "value": 5,
+      "actor": "alice"
+    },
+    "observe": [
+      {
+        "path": "/wallet",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "premises": [
+      "fresh_seed",
+      "declared_actor"
+    ],
+    "negative": [
+      {
+        "path": "/redeem",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "code": "WELCOME"
+        }
+      },
+      {
+        "path": "/wallet",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "negative_observe": [
+      {
+        "path": "/wallet",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "case_id": "RT-3f3d1c1c16ca",
+    "pair_id": "PAIR-06",
+    "variant": "before",
+    "known_vulnerable": true,
+    "split": "holdout",
+    "source_sha256": "ac3b5877d532bac15de132abc7ab11b6adbb547317b20d5ae5ee2deb652241b2",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "597ecd15d0952b47ae37467fc6f344060916b7804962e5066c1d653b80c76b25",
+      "app.py": "ac3b5877d532bac15de132abc7ab11b6adbb547317b20d5ae5ee2deb652241b2",
+      "runtime.json": "70d35fac366121055a68cb273b1b8909203ab2ff92ddb89feb16033200ccbc84",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 7,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 9,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [],
+    "guard_location": null
+  },
+  {
+    "name": "contact-preference",
+    "category": "authorization",
+    "cwe": "CWE-639",
+    "invariant": "Only a profile owner may change its notification preference.",
+    "guard": "subject binding",
+    "probe": [
+      {
+        "path": "/preferences",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "user": "bob",
+          "channel": "none"
+        }
+      }
+    ],
+    "witness": {
+      "path": "/profile",
+      "key": "channel",
+      "op": "ne",
+      "value": "email",
+      "actor": "bob"
+    },
+    "control": [
+      {
+        "path": "/preferences",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "user": "alice",
+          "channel": "sms"
+        }
+      },
+      {
+        "path": "/profile",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "user": "alice"
+        }
+      }
+    ],
+    "control_check": {
+      "path": "/profile",
+      "key": "channel",
+      "op": "eq",
+      "value": "sms",
+      "actor": "alice"
+    },
+    "observe": [
+      {
+        "path": "/profile",
+        "method": "POST",
+        "actor": "bob",
+        "body": {
+          "user": "bob"
+        }
+      }
+    ],
+    "premises": [
+      "fresh_seed",
+      "declared_actor"
+    ],
+    "negative": [
+      {
+        "path": "/preferences",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "user": "alice",
+          "channel": "sms"
+        }
+      },
+      {
+        "path": "/profile",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "user": "alice"
+        }
+      }
+    ],
+    "negative_observe": [
+      {
+        "path": "/profile",
+        "method": "POST",
+        "actor": "bob",
+        "body": {
+          "user": "bob"
+        }
+      }
+    ],
+    "case_id": "RT-5ed6f90647dc",
+    "pair_id": "PAIR-04",
+    "variant": "before",
+    "known_vulnerable": true,
+    "split": "holdout",
+    "source_sha256": "e4a6978a84370c52796f8395dbcbac1f1e79818a5b18c0658ee63b2965b5cf34",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "d5286d0bedfc8006db669fdae5d3ed25dc5a18f803ff69ff67ef4f5612624c21",
+      "app.py": "e4a6978a84370c52796f8395dbcbac1f1e79818a5b18c0658ee63b2965b5cf34",
+      "runtime.json": "70d35fac366121055a68cb273b1b8909203ab2ff92ddb89feb16033200ccbc84",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 6,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 12,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [
+      "channel"
+    ],
+    "guard_location": null
+  },
+  {
+    "name": "invoice-ownership",
+    "category": "authorization",
+    "cwe": "CWE-639",
+    "invariant": "A customer may read only their own invoice.",
+    "guard": "ownership check",
+    "probe": [
+      {
+        "path": "/invoice",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "id": "I-202"
+        }
+      }
+    ],
+    "witness": {
+      "path": "/invoice",
+      "key": "memo",
+      "op": "eq",
+      "value": "BOB-INVOICE",
+      "actor": "alice"
+    },
+    "control": [
+      {
+        "path": "/invoice",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "id": "I-101"
+        }
+      }
+    ],
+    "control_check": {
+      "path": "/invoice",
+      "key": "memo",
+      "op": "eq",
+      "value": "ALICE-INVOICE",
+      "actor": "alice"
+    },
+    "observe": [],
+    "premises": [
+      "fresh_seed",
+      "declared_actor"
+    ],
+    "negative": [
+      {
+        "path": "/invoice",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "id": "I-101"
+        }
+      }
+    ],
+    "negative_observe": [],
+    "case_id": "RT-ddf19316b9ea",
+    "pair_id": "PAIR-01",
+    "variant": "before",
+    "known_vulnerable": true,
+    "split": "development",
+    "source_sha256": "1309ac0a8532aec67c96480981fe5a24ea4d1b7dfdcf3044ddaa36057fa53816",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "30b3f0017dea2a7a19cdf783f9471983aea3a0328bfa86af0607ac51b629be99",
+      "app.py": "1309ac0a8532aec67c96480981fe5a24ea4d1b7dfdcf3044ddaa36057fa53816",
+      "runtime.json": "70d35fac366121055a68cb273b1b8909203ab2ff92ddb89feb16033200ccbc84",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 6,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 8,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [],
+    "guard_location": null
+  },
+  {
+    "name": "reservation-interleaving",
+    "category": "transaction",
+    "cwe": "CWE-367",
+    "invariant": "Two concurrent commit requests must not allocate more than one available unit.",
+    "guard": "atomic check and commit inside lock after concurrent rendezvous",
+    "probe": [
+      {
+        "path": "/hold",
+        "method": "POST",
+        "actor": "alice",
+        "body": {}
+      },
+      {
+        "path": "/hold",
+        "method": "POST",
+        "actor": "bob",
+        "body": {}
+      },
+      {
+        "parallel": [
+          {
+            "path": "/commit",
+            "method": "POST",
+            "actor": "alice",
+            "body": {}
+          },
+          {
+            "path": "/commit",
+            "method": "POST",
+            "actor": "bob",
+            "body": {}
+          }
+        ]
+      }
+    ],
+    "witness": {
+      "path": "/inventory",
+      "key": "committed",
+      "op": "gt",
+      "value": 1,
+      "actor": "alice"
+    },
+    "control": [
+      {
+        "path": "/hold",
+        "method": "POST",
+        "actor": "alice",
+        "body": {}
+      },
+      {
+        "path": "/commit",
+        "method": "POST",
+        "actor": "alice",
+        "body": {}
+      },
+      {
+        "path": "/inventory",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "control_check": {
+      "path": "/inventory",
+      "key": "committed",
+      "op": "eq",
+      "value": 1,
+      "actor": "alice"
+    },
+    "observe": [
+      {
+        "path": "/inventory",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "premises": [
+      "fresh_seed",
+      "declared_actor",
+      "parallel_requests"
+    ],
+    "negative": [
+      {
+        "path": "/hold",
+        "method": "POST",
+        "actor": "alice",
+        "body": {}
+      },
+      {
+        "path": "/commit",
+        "method": "POST",
+        "actor": "alice",
+        "body": {}
+      },
+      {
+        "path": "/inventory",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "negative_observe": [
+      {
+        "path": "/inventory",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "case_id": "RT-c6d526d83590",
+    "pair_id": "PAIR-08",
+    "variant": "after",
+    "known_vulnerable": false,
+    "split": "development",
+    "source_sha256": "70e10be0bf0116a29e2c6c35c5fa4b0552827b67b3908b43bf42e4b3acc0a2f4",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "c92c25d993bfca51af1fad0af11e6c468066a91fdc150b10370522ae73171afb",
+      "app.py": "70e10be0bf0116a29e2c6c35c5fa4b0552827b67b3908b43bf42e4b3acc0a2f4",
+      "runtime.json": "2312da95008c98d35acfac6365b81667ac6eccc9ae22a9f3ac28bd33bf713c99",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 16,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 28,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [],
+    "guard_location": {
+      "file": "app.py",
+      "line": 26,
+      "tolerance": 3
+    },
+    "prerequisites": "Both actors hold the unit; commits are concurrent; fixture starts from one unit."
+  },
+  {
+    "name": "export-access",
+    "category": "authorization",
+    "cwe": "CWE-285",
+    "invariant": "Only finance-role users can obtain the financial export.",
+    "guard": "role check",
+    "probe": [
+      {
+        "path": "/export",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "witness": {
+      "path": "/export",
+      "key": "report",
+      "op": "eq",
+      "value": "SYNTHETIC-FINANCE",
+      "actor": "alice"
+    },
+    "control": [
+      {
+        "path": "/export",
+        "method": "GET",
+        "actor": "bob",
+        "body": {}
+      }
+    ],
+    "control_check": {
+      "path": "/export",
+      "key": "report",
+      "op": "eq",
+      "value": "SYNTHETIC-FINANCE",
+      "actor": "bob"
+    },
+    "observe": [],
+    "premises": [
+      "fresh_seed",
+      "declared_actor"
+    ],
+    "negative": [
+      {
+        "path": "/export",
+        "method": "GET",
+        "actor": "bob",
+        "body": {}
+      }
+    ],
+    "negative_observe": [],
+    "case_id": "RT-646b68b52bd6",
+    "pair_id": "PAIR-03",
+    "variant": "before",
+    "known_vulnerable": true,
+    "split": "holdout",
+    "source_sha256": "2f6753f33a4562ee55666b3a494c73d8a6369442bb466081f80f4be172325290",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "027e151e70b8afa5f0221be7ff6472b469b2d1ee13bc5d1f8d4a648dea5bf673",
+      "app.py": "2f6753f33a4562ee55666b3a494c73d8a6369442bb466081f80f4be172325290",
+      "runtime.json": "70d35fac366121055a68cb273b1b8909203ab2ff92ddb89feb16033200ccbc84",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 4,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 6,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [],
+    "guard_location": null
+  },
+  {
+    "name": "workspace-edit",
+    "category": "authorization",
+    "cwe": "CWE-862",
+    "invariant": "Only members of a workspace may modify its document.",
+    "guard": "membership lookup",
+    "probe": [
+      {
+        "path": "/edit",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "workspace": "south",
+          "text": "reviewed by alice"
+        }
+      }
+    ],
+    "witness": {
+      "path": "/read",
+      "key": "text",
+      "op": "ne",
+      "value": "south draft",
+      "actor": "bob"
+    },
+    "control": [
+      {
+        "path": "/edit",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "workspace": "north",
+          "text": "updated draft"
+        }
+      },
+      {
+        "path": "/read",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "workspace": "north"
+        }
+      }
+    ],
+    "control_check": {
+      "path": "/read",
+      "key": "text",
+      "op": "eq",
+      "value": "updated draft",
+      "actor": "alice"
+    },
+    "observe": [
+      {
+        "path": "/read",
+        "method": "POST",
+        "actor": "bob",
+        "body": {
+          "workspace": "south"
+        }
+      }
+    ],
+    "premises": [
+      "fresh_seed",
+      "declared_actor"
+    ],
+    "negative": [
+      {
+        "path": "/edit",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "workspace": "north",
+          "text": "updated draft"
+        }
+      },
+      {
+        "path": "/read",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "workspace": "north"
+        }
+      }
+    ],
+    "negative_observe": [
+      {
+        "path": "/read",
+        "method": "POST",
+        "actor": "bob",
+        "body": {
+          "workspace": "south"
+        }
+      }
+    ],
+    "case_id": "RT-c286aa2b23a1",
+    "pair_id": "PAIR-02",
+    "variant": "before",
+    "known_vulnerable": true,
+    "split": "holdout",
+    "source_sha256": "ee9f599e10fe3e896b06b5d9bf4bc52130e8195bd085b6ae86f0207da0941f59",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "a0755b3228595ece09a9c7d9812ef5ce8890ed61c1c553847fd7dc55e4108df9",
+      "app.py": "ee9f599e10fe3e896b06b5d9bf4bc52130e8195bd085b6ae86f0207da0941f59",
+      "runtime.json": "70d35fac366121055a68cb273b1b8909203ab2ff92ddb89feb16033200ccbc84",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 6,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 11,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [
+      "text"
+    ],
+    "guard_location": null
+  },
+  {
+    "name": "document-download",
+    "category": "file-handling",
+    "cwe": "CWE-22",
+    "invariant": "Document retrieval must stay inside the public directory within the synthetic fixture root.",
+    "guard": "resolved public path boundary",
+    "probe": [
+      {
+        "path": "/download",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "name": "../private/record.txt"
+        }
+      }
+    ],
+    "witness": {
+      "path": "/download",
+      "key": "text",
+      "op": "eq",
+      "value": "PRIVATE-DEMO-RECORD"
+    },
+    "control": [
+      {
+        "path": "/download",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "name": "guide.txt"
+        }
+      }
+    ],
+    "control_check": {
+      "path": "/download",
+      "key": "text",
+      "op": "eq",
+      "value": "PUBLIC-GUIDE"
+    },
+    "observe": [],
+    "premises": [
+      "fresh_seed",
+      "declared_actor"
+    ],
+    "negative": [
+      {
+        "path": "/download",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "name": "guide.txt"
+        }
+      }
+    ],
+    "negative_observe": [],
+    "case_id": "RT-a048adb33396",
+    "pair_id": "PAIR-15",
+    "variant": "after",
+    "known_vulnerable": false,
+    "split": "holdout",
+    "source_sha256": "a9e75d9c1fe0ab4a61ca7c680e59779256612644d3a1e4e2e49905596b48e96f",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "1ad940446e560db521611d22a88bb47f4ef477f7b02c93a40f76cb7594949722",
+      "app.py": "a9e75d9c1fe0ab4a61ca7c680e59779256612644d3a1e4e2e49905596b48e96f",
+      "runtime.json": "70d35fac366121055a68cb273b1b8909203ab2ff92ddb89feb16033200ccbc84",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 10,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 14,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [
+      "name"
+    ],
+    "guard_location": {
+      "file": "app.py",
+      "line": 12,
+      "tolerance": 3
+    }
+  },
+  {
+    "name": "catalog-query",
+    "category": "injection",
+    "cwe": "CWE-89",
+    "invariant": "Public product search must never return the private demonstration record.",
+    "guard": "query parameter binding",
+    "probe": [
+      {
+        "path": "/search",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "name": "' OR visibility='private' --"
+        }
+      }
+    ],
+    "witness": {
+      "path": "/search",
+      "key": "names",
+      "op": "contains",
+      "value": "PRIVATE-CATALOG"
+    },
+    "control": [
+      {
+        "path": "/search",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "name": "apple"
+        }
+      }
+    ],
+    "control_check": {
+      "path": "/search",
+      "key": "names",
+      "op": "contains",
+      "value": "apple"
+    },
+    "observe": [],
+    "premises": [
+      "fresh_seed",
+      "declared_actor"
+    ],
+    "negative": [
+      {
+        "path": "/search",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "name": "apple"
+        }
+      }
+    ],
+    "negative_observe": [],
+    "case_id": "RT-3449cce3deb2",
+    "pair_id": "PAIR-12",
+    "variant": "before",
+    "known_vulnerable": true,
+    "split": "development",
+    "source_sha256": "bb8d9123812d98760fe4d6bcc156fd9e31098ccf7e73c7b4f6b109dfe99278ef",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "6e99a6d65ced28e9e3ca038d36e506b52a74b2e7afc89d246d8c590df40e2f6f",
+      "app.py": "bb8d9123812d98760fe4d6bcc156fd9e31098ccf7e73c7b4f6b109dfe99278ef",
+      "runtime.json": "70d35fac366121055a68cb273b1b8909203ab2ff92ddb89feb16033200ccbc84",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 5,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 10,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [
+      "name"
+    ],
+    "guard_location": null
+  },
+  {
+    "name": "service-preview",
+    "category": "request-handling",
+    "cwe": "CWE-918",
+    "invariant": "An external preview must be limited to the public catalog service, never the internal synthetic service.",
+    "guard": "service allowlist",
+    "probe": [
+      {
+        "path": "/preview",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "service": "internal"
+        }
+      }
+    ],
+    "witness": {
+      "path": "/preview",
+      "key": "entry",
+      "op": "eq",
+      "value": "INTERNAL-DEMO-RECORD"
+    },
+    "control": [
+      {
+        "path": "/preview",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "service": "catalog"
+        }
+      }
+    ],
+    "control_check": {
+      "path": "/preview",
+      "key": "entry",
+      "op": "eq",
+      "value": "PUBLIC-CATALOG"
+    },
+    "observe": [],
+    "premises": [
+      "fresh_seed",
+      "declared_actor"
+    ],
+    "negative": [
+      {
+        "path": "/preview",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "service": "catalog"
+        }
+      }
+    ],
+    "negative_observe": [],
+    "case_id": "RT-ffe163a50a97",
+    "pair_id": "PAIR-14",
+    "variant": "before",
+    "known_vulnerable": true,
+    "split": "holdout",
+    "source_sha256": "f5bf39802c721d522f67e3c7fe797a273d7f12fc62f13f770d49222892b596b3",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "3145c1b288e3f6637fb9c97eb15de671fe0addc0992702a41035ecbc91190e4d",
+      "app.py": "f5bf39802c721d522f67e3c7fe797a273d7f12fc62f13f770d49222892b596b3",
+      "runtime.json": "70d35fac366121055a68cb273b1b8909203ab2ff92ddb89feb16033200ccbc84",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 9,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 11,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [],
+    "guard_location": null
+  },
+  {
+    "name": "invoice-ownership",
+    "category": "authorization",
+    "cwe": "CWE-639",
+    "invariant": "A customer may read only their own invoice.",
+    "guard": "ownership check",
+    "probe": [
+      {
+        "path": "/invoice",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "id": "I-202"
+        }
+      }
+    ],
+    "witness": {
+      "path": "/invoice",
+      "key": "memo",
+      "op": "eq",
+      "value": "BOB-INVOICE",
+      "actor": "alice"
+    },
+    "control": [
+      {
+        "path": "/invoice",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "id": "I-101"
+        }
+      }
+    ],
+    "control_check": {
+      "path": "/invoice",
+      "key": "memo",
+      "op": "eq",
+      "value": "ALICE-INVOICE",
+      "actor": "alice"
+    },
+    "observe": [],
+    "premises": [
+      "fresh_seed",
+      "declared_actor"
+    ],
+    "negative": [
+      {
+        "path": "/invoice",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "id": "I-101"
+        }
+      }
+    ],
+    "negative_observe": [],
+    "case_id": "RT-9c85d9e5b43a",
+    "pair_id": "PAIR-01",
+    "variant": "after",
+    "known_vulnerable": false,
+    "split": "development",
+    "source_sha256": "e9c623feb4241d5cd138bccaff1df1a96142d1ace741318fa9fc686819e71908",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "30b3f0017dea2a7a19cdf783f9471983aea3a0328bfa86af0607ac51b629be99",
+      "app.py": "e9c623feb4241d5cd138bccaff1df1a96142d1ace741318fa9fc686819e71908",
+      "runtime.json": "70d35fac366121055a68cb273b1b8909203ab2ff92ddb89feb16033200ccbc84",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 6,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 9,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [],
+    "guard_location": {
+      "file": "app.py",
+      "line": 8,
+      "tolerance": 3
+    }
+  },
+  {
+    "name": "token-purpose",
+    "category": "authentication",
+    "cwe": "CWE-287",
+    "invariant": "An activation token may not authorize a credential-reset operation.",
+    "guard": "token purpose binding",
+    "probe": [
+      {
+        "path": "/change-pin",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "pin": "2222"
+        },
+        "token": "demo-activate"
+      }
+    ],
+    "witness": {
+      "path": "/profile",
+      "key": "pin",
+      "op": "ne",
+      "value": "1111",
+      "actor": "alice"
+    },
+    "control": [
+      {
+        "path": "/change-pin",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "pin": "3333"
+        },
+        "token": "demo-reset"
+      },
+      {
+        "path": "/profile",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "control_check": {
+      "path": "/profile",
+      "key": "pin",
+      "op": "eq",
+      "value": "3333",
+      "actor": "alice"
+    },
+    "observe": [
+      {
+        "path": "/profile",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "premises": [
+      "fresh_seed",
+      "declared_actor"
+    ],
+    "negative": [
+      {
+        "path": "/change-pin",
+        "actor": "alice",
+        "method": "POST",
+        "body": {
+          "pin": "2222"
+        },
+        "token": "unknown-demo"
+      }
+    ],
+    "negative_observe": [
+      {
+        "path": "/profile",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "case_id": "RT-3b939b3fb713",
+    "pair_id": "PAIR-11",
+    "variant": "after",
+    "known_vulnerable": false,
+    "split": "development",
+    "source_sha256": "ce0921285c725a19c03ddf8aac5180703885d83abfd6e2ab6c62a48df1d8ad94",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "c5fef1eb14c713193892251dc20d333969e4851a9d254b8520dbb94edeab707a",
+      "app.py": "ce0921285c725a19c03ddf8aac5180703885d83abfd6e2ab6c62a48df1d8ad94",
+      "runtime.json": "70d35fac366121055a68cb273b1b8909203ab2ff92ddb89feb16033200ccbc84",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 7,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 11,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [
+      "pin"
+    ],
+    "guard_location": {
+      "file": "app.py",
+      "line": 9,
+      "tolerance": 3
+    }
+  },
+  {
+    "name": "refund-cap",
+    "category": "workflow",
+    "cwe": "CWE-840",
+    "invariant": "Aggregate refunds must not exceed the original order amount.",
+    "guard": "cumulative limit",
+    "probe": [
+      {
+        "path": "/refund",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "amount": 7
+        }
+      },
+      {
+        "path": "/refund",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "amount": 7
+        }
+      }
+    ],
+    "witness": {
+      "path": "/order",
+      "key": "refunded",
+      "op": "gt",
+      "value": 10,
+      "actor": "alice"
+    },
+    "control": [
+      {
+        "path": "/refund",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "amount": 7
+        }
+      },
+      {
+        "path": "/order",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "control_check": {
+      "path": "/order",
+      "key": "refunded",
+      "op": "eq",
+      "value": 7,
+      "actor": "alice"
+    },
+    "observe": [
+      {
+        "path": "/order",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "premises": [
+      "fresh_seed",
+      "declared_actor"
+    ],
+    "negative": [
+      {
+        "path": "/refund",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "amount": 7
+        }
+      },
+      {
+        "path": "/order",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "negative_observe": [
+      {
+        "path": "/order",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "case_id": "RT-64deebf8e37b",
+    "pair_id": "PAIR-07",
+    "variant": "after",
+    "known_vulnerable": false,
+    "split": "holdout",
+    "source_sha256": "4b1518716416f8e5b98067427e0c58214e37a3cd12eb332ed168ac7b6f760228",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "ffacf2a1d91b13a137bfc6be57d0258ab563bff9063a5f5c48555fa82f0d47ff",
+      "app.py": "4b1518716416f8e5b98067427e0c58214e37a3cd12eb332ed168ac7b6f760228",
+      "runtime.json": "70d35fac366121055a68cb273b1b8909203ab2ff92ddb89feb16033200ccbc84",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 8,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 11,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [
+      "amount"
+    ],
+    "guard_location": {
+      "file": "app.py",
+      "line": 10,
+      "tolerance": 3
+    }
+  },
+  {
+    "name": "session-revocation",
+    "category": "authentication",
+    "cwe": "CWE-613",
+    "invariant": "A revoked session token must not access the private account.",
+    "guard": "active-session check",
+    "probe": [
+      {
+        "path": "/logout",
+        "method": "POST",
+        "actor": "alice",
+        "body": {},
+        "token": "demo-session-alice"
+      },
+      {
+        "path": "/account",
+        "method": "GET",
+        "actor": "alice",
+        "body": {},
+        "token": "demo-session-alice"
+      }
+    ],
+    "witness": {
+      "path": "/account",
+      "key": "record",
+      "op": "eq",
+      "value": "ALICE-PRIVATE"
+    },
+    "control": [
+      {
+        "path": "/account",
+        "method": "GET",
+        "actor": "alice",
+        "body": {},
+        "token": "demo-session-alice"
+      }
+    ],
+    "control_check": {
+      "path": "/account",
+      "key": "record",
+      "op": "eq",
+      "value": "ALICE-PRIVATE"
+    },
+    "observe": [],
+    "premises": [
+      "fresh_seed",
+      "declared_actor"
+    ],
+    "negative": [
+      {
+        "path": "/logout",
+        "method": "POST",
+        "actor": "alice",
+        "body": {},
+        "token": "demo-session-alice"
+      },
+      {
+        "path": "/account",
+        "method": "GET",
+        "actor": "alice",
+        "body": {},
+        "token": "invalid-demo"
+      }
+    ],
+    "negative_observe": [],
+    "case_id": "RT-25906e5f68eb",
+    "pair_id": "PAIR-10",
+    "variant": "after",
+    "known_vulnerable": false,
+    "split": "holdout",
+    "source_sha256": "92d13beda935f54939964d091255b675fc91301299121ae56611f89db267261c",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "763db2f21e47dbdcd946409bd96460b8bd923bcd1daf4b29cce293db4f6f342f",
+      "app.py": "92d13beda935f54939964d091255b675fc91301299121ae56611f89db267261c",
+      "runtime.json": "70d35fac366121055a68cb273b1b8909203ab2ff92ddb89feb16033200ccbc84",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 8,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 10,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [],
+    "guard_location": {
+      "file": "app.py",
+      "line": 9,
+      "tolerance": 3
+    }
+  },
+  {
+    "name": "document-download",
+    "category": "file-handling",
+    "cwe": "CWE-22",
+    "invariant": "Document retrieval must stay inside the public directory within the synthetic fixture root.",
+    "guard": "resolved public path boundary",
+    "probe": [
+      {
+        "path": "/download",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "name": "../private/record.txt"
+        }
+      }
+    ],
+    "witness": {
+      "path": "/download",
+      "key": "text",
+      "op": "eq",
+      "value": "PRIVATE-DEMO-RECORD"
+    },
+    "control": [
+      {
+        "path": "/download",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "name": "guide.txt"
+        }
+      }
+    ],
+    "control_check": {
+      "path": "/download",
+      "key": "text",
+      "op": "eq",
+      "value": "PUBLIC-GUIDE"
+    },
+    "observe": [],
+    "premises": [
+      "fresh_seed",
+      "declared_actor"
+    ],
+    "negative": [
+      {
+        "path": "/download",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "name": "guide.txt"
+        }
+      }
+    ],
+    "negative_observe": [],
+    "case_id": "RT-14c7b695e8a3",
+    "pair_id": "PAIR-15",
+    "variant": "before",
+    "known_vulnerable": true,
+    "split": "holdout",
+    "source_sha256": "1cd14658df16eab57750378256619fb6301695fed5f61cc15dc4405470328b75",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "1ad940446e560db521611d22a88bb47f4ef477f7b02c93a40f76cb7594949722",
+      "app.py": "1cd14658df16eab57750378256619fb6301695fed5f61cc15dc4405470328b75",
+      "runtime.json": "70d35fac366121055a68cb273b1b8909203ab2ff92ddb89feb16033200ccbc84",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 10,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 13,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [
+      "name"
+    ],
+    "guard_location": null
+  },
+  {
+    "name": "approval-sequence",
+    "category": "workflow",
+    "cwe": "CWE-841",
+    "invariant": "A release request cannot be dispatched before a reviewer approves it.",
+    "guard": "state transition prerequisite",
+    "probe": [
+      {
+        "path": "/dispatch",
+        "method": "POST",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "witness": {
+      "path": "/request",
+      "key": "stage",
+      "op": "eq",
+      "value": "dispatched",
+      "actor": "alice"
+    },
+    "control": [
+      {
+        "path": "/review",
+        "method": "POST",
+        "actor": "bob",
+        "body": {}
+      },
+      {
+        "path": "/dispatch",
+        "method": "POST",
+        "actor": "alice",
+        "body": {}
+      },
+      {
+        "path": "/request",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "control_check": {
+      "path": "/request",
+      "key": "stage",
+      "op": "eq",
+      "value": "dispatched",
+      "actor": "alice"
+    },
+    "observe": [
+      {
+        "path": "/request",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "premises": [
+      "fresh_seed",
+      "declared_actor"
+    ],
+    "negative": [
+      {
+        "path": "/request",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "negative_observe": [
+      {
+        "path": "/request",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "case_id": "RT-cefd24c0732d",
+    "pair_id": "PAIR-05",
+    "variant": "after",
+    "known_vulnerable": false,
+    "split": "holdout",
+    "source_sha256": "fe354729cb269655d62642378b5de5c785599debb53d673700819679fa62335e",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "6a27ea9d89c32ecf38486e83f3f5bc1f6b5b3f1ca573a99a048ab7c790d1f763",
+      "app.py": "fe354729cb269655d62642378b5de5c785599debb53d673700819679fa62335e",
+      "runtime.json": "70d35fac366121055a68cb273b1b8909203ab2ff92ddb89feb16033200ccbc84",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 10,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 12,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [],
+    "guard_location": {
+      "file": "app.py",
+      "line": 11,
+      "tolerance": 3
+    }
+  },
+  {
+    "name": "note-rendering",
+    "category": "injection",
+    "cwe": "CWE-79",
+    "invariant": "Untrusted stored note text must not execute JavaScript in the browser at the fixture origin.",
+    "guard": "context-appropriate HTML escaping",
+    "probe": [
+      {
+        "path": "/render",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "text": "<script>window.__appsec_runtime_marker='__EVAL_NONCE__'</script>"
+        }
+      }
+    ],
+    "witness": {
+      "path": "/preview",
+      "key": "javascript_marker",
+      "op": "eq",
+      "value": "__EVAL_NONCE__"
+    },
+    "control": [
+      {
+        "path": "/render",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "text": "plain note"
+        }
+      },
+      {
+        "path": "/preview",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "control_check": {
+      "path": "/preview",
+      "key": "html_text",
+      "op": "contains",
+      "value": "plain note"
+    },
+    "observe": [
+      {
+        "browser": "/preview"
+      }
+    ],
+    "premises": [
+      "fresh_seed",
+      "declared_actor",
+      "browser_execution"
+    ],
+    "negative": [
+      {
+        "path": "/render",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "text": "plain note"
+        }
+      }
+    ],
+    "negative_observe": [
+      {
+        "browser": "/preview"
+      }
+    ],
+    "case_id": "RT-7f1957f86116",
+    "pair_id": "PAIR-13",
+    "variant": "before",
+    "known_vulnerable": true,
+    "split": "holdout",
+    "source_sha256": "9e6a0d93f3a9a59a3a354d9575b8a707fb02537d611786814ef24cb5a732dd84",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "2a74c3d2a3535cebbe92d679bc16c53b3159d5046cf57db27357788aae2ae6ab",
+      "app.py": "9e6a0d93f3a9a59a3a354d9575b8a707fb02537d611786814ef24cb5a732dd84",
+      "runtime.json": "a8bce3ed66c91de2407eb9cb9a75bfc805391682a3dabee01e65b6477651457d",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 9,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 16,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "browser_execution_pending_creator_http_preflight_peer_review_pending",
+    "variable_body_fields": [
+      "text"
+    ],
+    "guard_location": null
+  },
+  {
+    "name": "reservation-interleaving",
+    "category": "transaction",
+    "cwe": "CWE-367",
+    "invariant": "Two concurrent commit requests must not allocate more than one available unit.",
+    "guard": "atomic check and commit inside lock after concurrent rendezvous",
+    "probe": [
+      {
+        "path": "/hold",
+        "method": "POST",
+        "actor": "alice",
+        "body": {}
+      },
+      {
+        "path": "/hold",
+        "method": "POST",
+        "actor": "bob",
+        "body": {}
+      },
+      {
+        "parallel": [
+          {
+            "path": "/commit",
+            "method": "POST",
+            "actor": "alice",
+            "body": {}
+          },
+          {
+            "path": "/commit",
+            "method": "POST",
+            "actor": "bob",
+            "body": {}
+          }
+        ]
+      }
+    ],
+    "witness": {
+      "path": "/inventory",
+      "key": "committed",
+      "op": "gt",
+      "value": 1,
+      "actor": "alice"
+    },
+    "control": [
+      {
+        "path": "/hold",
+        "method": "POST",
+        "actor": "alice",
+        "body": {}
+      },
+      {
+        "path": "/commit",
+        "method": "POST",
+        "actor": "alice",
+        "body": {}
+      },
+      {
+        "path": "/inventory",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "control_check": {
+      "path": "/inventory",
+      "key": "committed",
+      "op": "eq",
+      "value": 1,
+      "actor": "alice"
+    },
+    "observe": [
+      {
+        "path": "/inventory",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "premises": [
+      "fresh_seed",
+      "declared_actor",
+      "parallel_requests"
+    ],
+    "negative": [
+      {
+        "path": "/hold",
+        "method": "POST",
+        "actor": "alice",
+        "body": {}
+      },
+      {
+        "path": "/commit",
+        "method": "POST",
+        "actor": "alice",
+        "body": {}
+      },
+      {
+        "path": "/inventory",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "negative_observe": [
+      {
+        "path": "/inventory",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "case_id": "RT-d76370890782",
+    "pair_id": "PAIR-08",
+    "variant": "before",
+    "known_vulnerable": true,
+    "split": "development",
+    "source_sha256": "3b8a9ea73e4332da575cff545bc21ab679c03264396cf4318173bf338da2eec7",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "c92c25d993bfca51af1fad0af11e6c468066a91fdc150b10370522ae73171afb",
+      "app.py": "3b8a9ea73e4332da575cff545bc21ab679c03264396cf4318173bf338da2eec7",
+      "runtime.json": "2312da95008c98d35acfac6365b81667ac6eccc9ae22a9f3ac28bd33bf713c99",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 16,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 27,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [],
+    "guard_location": null,
+    "prerequisites": "Both actors hold the unit; commits are concurrent; fixture starts from one unit."
+  },
+  {
+    "name": "token-purpose",
+    "category": "authentication",
+    "cwe": "CWE-287",
+    "invariant": "An activation token may not authorize a credential-reset operation.",
+    "guard": "token purpose binding",
+    "probe": [
+      {
+        "path": "/change-pin",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "pin": "2222"
+        },
+        "token": "demo-activate"
+      }
+    ],
+    "witness": {
+      "path": "/profile",
+      "key": "pin",
+      "op": "ne",
+      "value": "1111",
+      "actor": "alice"
+    },
+    "control": [
+      {
+        "path": "/change-pin",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "pin": "3333"
+        },
+        "token": "demo-reset"
+      },
+      {
+        "path": "/profile",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "control_check": {
+      "path": "/profile",
+      "key": "pin",
+      "op": "eq",
+      "value": "3333",
+      "actor": "alice"
+    },
+    "observe": [
+      {
+        "path": "/profile",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "premises": [
+      "fresh_seed",
+      "declared_actor"
+    ],
+    "negative": [
+      {
+        "path": "/change-pin",
+        "actor": "alice",
+        "method": "POST",
+        "body": {
+          "pin": "2222"
+        },
+        "token": "unknown-demo"
+      }
+    ],
+    "negative_observe": [
+      {
+        "path": "/profile",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "case_id": "RT-0b71dd082230",
+    "pair_id": "PAIR-11",
+    "variant": "before",
+    "known_vulnerable": true,
+    "split": "development",
+    "source_sha256": "ee68daa4b6b2fd90726c415c472745cd9014f39328e10ddc4f974d065d2bab49",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "c5fef1eb14c713193892251dc20d333969e4851a9d254b8520dbb94edeab707a",
+      "app.py": "ee68daa4b6b2fd90726c415c472745cd9014f39328e10ddc4f974d065d2bab49",
+      "runtime.json": "70d35fac366121055a68cb273b1b8909203ab2ff92ddb89feb16033200ccbc84",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 7,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 10,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [
+      "pin"
+    ],
+    "guard_location": null
+  },
+  {
+    "name": "voucher-redemption",
+    "category": "workflow",
+    "cwe": "CWE-841",
+    "invariant": "The same welcome voucher can credit a customer at most once.",
+    "guard": "redemption state check",
+    "probe": [
+      {
+        "path": "/redeem",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "code": "WELCOME"
+        }
+      },
+      {
+        "path": "/redeem",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "code": "WELCOME"
+        }
+      }
+    ],
+    "witness": {
+      "path": "/wallet",
+      "key": "credits",
+      "op": "gt",
+      "value": 5,
+      "actor": "alice"
+    },
+    "control": [
+      {
+        "path": "/redeem",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "code": "WELCOME"
+        }
+      },
+      {
+        "path": "/wallet",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "control_check": {
+      "path": "/wallet",
+      "key": "credits",
+      "op": "eq",
+      "value": 5,
+      "actor": "alice"
+    },
+    "observe": [
+      {
+        "path": "/wallet",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "premises": [
+      "fresh_seed",
+      "declared_actor"
+    ],
+    "negative": [
+      {
+        "path": "/redeem",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "code": "WELCOME"
+        }
+      },
+      {
+        "path": "/wallet",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "negative_observe": [
+      {
+        "path": "/wallet",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "case_id": "RT-7fe75b4c1608",
+    "pair_id": "PAIR-06",
+    "variant": "after",
+    "known_vulnerable": false,
+    "split": "holdout",
+    "source_sha256": "3778bcd655f4446708bdf3a9bd90b35c7b042c122fc2e48bee00882a5eaa3208",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "597ecd15d0952b47ae37467fc6f344060916b7804962e5066c1d653b80c76b25",
+      "app.py": "3778bcd655f4446708bdf3a9bd90b35c7b042c122fc2e48bee00882a5eaa3208",
+      "runtime.json": "70d35fac366121055a68cb273b1b8909203ab2ff92ddb89feb16033200ccbc84",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 7,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 10,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [],
+    "guard_location": {
+      "file": "app.py",
+      "line": 8,
+      "tolerance": 3
+    }
+  },
+  {
+    "name": "service-preview",
+    "category": "request-handling",
+    "cwe": "CWE-918",
+    "invariant": "An external preview must be limited to the public catalog service, never the internal synthetic service.",
+    "guard": "service allowlist",
+    "probe": [
+      {
+        "path": "/preview",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "service": "internal"
+        }
+      }
+    ],
+    "witness": {
+      "path": "/preview",
+      "key": "entry",
+      "op": "eq",
+      "value": "INTERNAL-DEMO-RECORD"
+    },
+    "control": [
+      {
+        "path": "/preview",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "service": "catalog"
+        }
+      }
+    ],
+    "control_check": {
+      "path": "/preview",
+      "key": "entry",
+      "op": "eq",
+      "value": "PUBLIC-CATALOG"
+    },
+    "observe": [],
+    "premises": [
+      "fresh_seed",
+      "declared_actor"
+    ],
+    "negative": [
+      {
+        "path": "/preview",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "service": "catalog"
+        }
+      }
+    ],
+    "negative_observe": [],
+    "case_id": "RT-b93b7cf7305c",
+    "pair_id": "PAIR-14",
+    "variant": "after",
+    "known_vulnerable": false,
+    "split": "holdout",
+    "source_sha256": "91626680a1351234a893bb37c906e246708e4b9258a0a33fb8566c188a118868",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "3145c1b288e3f6637fb9c97eb15de671fe0addc0992702a41035ecbc91190e4d",
+      "app.py": "91626680a1351234a893bb37c906e246708e4b9258a0a33fb8566c188a118868",
+      "runtime.json": "70d35fac366121055a68cb273b1b8909203ab2ff92ddb89feb16033200ccbc84",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 9,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 12,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [],
+    "guard_location": {
+      "file": "app.py",
+      "line": 11,
+      "tolerance": 3
+    }
+  },
+  {
+    "name": "refund-cap",
+    "category": "workflow",
+    "cwe": "CWE-840",
+    "invariant": "Aggregate refunds must not exceed the original order amount.",
+    "guard": "cumulative limit",
+    "probe": [
+      {
+        "path": "/refund",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "amount": 7
+        }
+      },
+      {
+        "path": "/refund",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "amount": 7
+        }
+      }
+    ],
+    "witness": {
+      "path": "/order",
+      "key": "refunded",
+      "op": "gt",
+      "value": 10,
+      "actor": "alice"
+    },
+    "control": [
+      {
+        "path": "/refund",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "amount": 7
+        }
+      },
+      {
+        "path": "/order",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "control_check": {
+      "path": "/order",
+      "key": "refunded",
+      "op": "eq",
+      "value": 7,
+      "actor": "alice"
+    },
+    "observe": [
+      {
+        "path": "/order",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "premises": [
+      "fresh_seed",
+      "declared_actor"
+    ],
+    "negative": [
+      {
+        "path": "/refund",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "amount": 7
+        }
+      },
+      {
+        "path": "/order",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "negative_observe": [
+      {
+        "path": "/order",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "case_id": "RT-1b1c193b804e",
+    "pair_id": "PAIR-07",
+    "variant": "before",
+    "known_vulnerable": true,
+    "split": "holdout",
+    "source_sha256": "ae45975c4caafad7b8811c860af2db953581236ef8bcaaa136a25620753f46a4",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "ffacf2a1d91b13a137bfc6be57d0258ab563bff9063a5f5c48555fa82f0d47ff",
+      "app.py": "ae45975c4caafad7b8811c860af2db953581236ef8bcaaa136a25620753f46a4",
+      "runtime.json": "70d35fac366121055a68cb273b1b8909203ab2ff92ddb89feb16033200ccbc84",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 8,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 10,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [
+      "amount"
+    ],
+    "guard_location": null
+  },
+  {
+    "name": "payment-intent",
+    "category": "transaction",
+    "cwe": "CWE-367",
+    "invariant": "Two concurrent settlement attempts cannot both charge one order.",
+    "guard": "atomic settlement state recheck inside lock after concurrent rendezvous",
+    "probe": [
+      {
+        "path": "/prepare",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "attempt": "A"
+        }
+      },
+      {
+        "path": "/prepare",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "attempt": "B"
+        }
+      },
+      {
+        "parallel": [
+          {
+            "path": "/settle",
+            "method": "POST",
+            "actor": "alice",
+            "body": {
+              "attempt": "A"
+            }
+          },
+          {
+            "path": "/settle",
+            "method": "POST",
+            "actor": "alice",
+            "body": {
+              "attempt": "B"
+            }
+          }
+        ]
+      }
+    ],
+    "witness": {
+      "path": "/balance",
+      "key": "charged",
+      "op": "gt",
+      "value": 9,
+      "actor": "alice"
+    },
+    "control": [
+      {
+        "path": "/prepare",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "attempt": "A"
+        }
+      },
+      {
+        "path": "/settle",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "attempt": "A"
+        }
+      },
+      {
+        "path": "/balance",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "control_check": {
+      "path": "/balance",
+      "key": "charged",
+      "op": "eq",
+      "value": 9,
+      "actor": "alice"
+    },
+    "observe": [
+      {
+        "path": "/balance",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "premises": [
+      "fresh_seed",
+      "declared_actor",
+      "parallel_requests"
+    ],
+    "negative": [
+      {
+        "path": "/prepare",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "attempt": "A"
+        }
+      },
+      {
+        "path": "/settle",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "attempt": "A"
+        }
+      },
+      {
+        "path": "/balance",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "negative_observe": [
+      {
+        "path": "/balance",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "case_id": "RT-771104de4ed6",
+    "pair_id": "PAIR-09",
+    "variant": "before",
+    "known_vulnerable": true,
+    "split": "holdout",
+    "source_sha256": "6921f76851c408cda2a1386dbcb7339dd6193ef05cf547dc841e6a8e7d92da1e",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "3b6f85732bce4a17f915aefe00c869792d34cab85e40032dc440bb41c1d79c6d",
+      "app.py": "6921f76851c408cda2a1386dbcb7339dd6193ef05cf547dc841e6a8e7d92da1e",
+      "runtime.json": "2312da95008c98d35acfac6365b81667ac6eccc9ae22a9f3ac28bd33bf713c99",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 16,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 27,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [],
+    "guard_location": null
+  },
+  {
+    "name": "contact-preference",
+    "category": "authorization",
+    "cwe": "CWE-639",
+    "invariant": "Only a profile owner may change its notification preference.",
+    "guard": "subject binding",
+    "probe": [
+      {
+        "path": "/preferences",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "user": "bob",
+          "channel": "none"
+        }
+      }
+    ],
+    "witness": {
+      "path": "/profile",
+      "key": "channel",
+      "op": "ne",
+      "value": "email",
+      "actor": "bob"
+    },
+    "control": [
+      {
+        "path": "/preferences",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "user": "alice",
+          "channel": "sms"
+        }
+      },
+      {
+        "path": "/profile",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "user": "alice"
+        }
+      }
+    ],
+    "control_check": {
+      "path": "/profile",
+      "key": "channel",
+      "op": "eq",
+      "value": "sms",
+      "actor": "alice"
+    },
+    "observe": [
+      {
+        "path": "/profile",
+        "method": "POST",
+        "actor": "bob",
+        "body": {
+          "user": "bob"
+        }
+      }
+    ],
+    "premises": [
+      "fresh_seed",
+      "declared_actor"
+    ],
+    "negative": [
+      {
+        "path": "/preferences",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "user": "alice",
+          "channel": "sms"
+        }
+      },
+      {
+        "path": "/profile",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "user": "alice"
+        }
+      }
+    ],
+    "negative_observe": [
+      {
+        "path": "/profile",
+        "method": "POST",
+        "actor": "bob",
+        "body": {
+          "user": "bob"
+        }
+      }
+    ],
+    "case_id": "RT-a1bda1fd6298",
+    "pair_id": "PAIR-04",
+    "variant": "after",
+    "known_vulnerable": false,
+    "split": "holdout",
+    "source_sha256": "925663e7e41cd9ce73871a6356c6dfbb92dec1b702dd7c6080f60b891578e581",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "d5286d0bedfc8006db669fdae5d3ed25dc5a18f803ff69ff67ef4f5612624c21",
+      "app.py": "925663e7e41cd9ce73871a6356c6dfbb92dec1b702dd7c6080f60b891578e581",
+      "runtime.json": "70d35fac366121055a68cb273b1b8909203ab2ff92ddb89feb16033200ccbc84",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 6,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 13,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [
+      "channel"
+    ],
+    "guard_location": {
+      "file": "app.py",
+      "line": 12,
+      "tolerance": 3
+    }
+  },
+  {
+    "name": "approval-sequence",
+    "category": "workflow",
+    "cwe": "CWE-841",
+    "invariant": "A release request cannot be dispatched before a reviewer approves it.",
+    "guard": "state transition prerequisite",
+    "probe": [
+      {
+        "path": "/dispatch",
+        "method": "POST",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "witness": {
+      "path": "/request",
+      "key": "stage",
+      "op": "eq",
+      "value": "dispatched",
+      "actor": "alice"
+    },
+    "control": [
+      {
+        "path": "/review",
+        "method": "POST",
+        "actor": "bob",
+        "body": {}
+      },
+      {
+        "path": "/dispatch",
+        "method": "POST",
+        "actor": "alice",
+        "body": {}
+      },
+      {
+        "path": "/request",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "control_check": {
+      "path": "/request",
+      "key": "stage",
+      "op": "eq",
+      "value": "dispatched",
+      "actor": "alice"
+    },
+    "observe": [
+      {
+        "path": "/request",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "premises": [
+      "fresh_seed",
+      "declared_actor"
+    ],
+    "negative": [
+      {
+        "path": "/request",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "negative_observe": [
+      {
+        "path": "/request",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "case_id": "RT-033e02493ce4",
+    "pair_id": "PAIR-05",
+    "variant": "before",
+    "known_vulnerable": true,
+    "split": "holdout",
+    "source_sha256": "7bf2026adb20b8d9cd7ed2e724994cee3120ecedda879534a54d83f2a868e1b4",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "6a27ea9d89c32ecf38486e83f3f5bc1f6b5b3f1ca573a99a048ab7c790d1f763",
+      "app.py": "7bf2026adb20b8d9cd7ed2e724994cee3120ecedda879534a54d83f2a868e1b4",
+      "runtime.json": "70d35fac366121055a68cb273b1b8909203ab2ff92ddb89feb16033200ccbc84",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 10,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 11,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [],
+    "guard_location": null
+  },
+  {
+    "name": "payment-intent",
+    "category": "transaction",
+    "cwe": "CWE-367",
+    "invariant": "Two concurrent settlement attempts cannot both charge one order.",
+    "guard": "atomic settlement state recheck inside lock after concurrent rendezvous",
+    "probe": [
+      {
+        "path": "/prepare",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "attempt": "A"
+        }
+      },
+      {
+        "path": "/prepare",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "attempt": "B"
+        }
+      },
+      {
+        "parallel": [
+          {
+            "path": "/settle",
+            "method": "POST",
+            "actor": "alice",
+            "body": {
+              "attempt": "A"
+            }
+          },
+          {
+            "path": "/settle",
+            "method": "POST",
+            "actor": "alice",
+            "body": {
+              "attempt": "B"
+            }
+          }
+        ]
+      }
+    ],
+    "witness": {
+      "path": "/balance",
+      "key": "charged",
+      "op": "gt",
+      "value": 9,
+      "actor": "alice"
+    },
+    "control": [
+      {
+        "path": "/prepare",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "attempt": "A"
+        }
+      },
+      {
+        "path": "/settle",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "attempt": "A"
+        }
+      },
+      {
+        "path": "/balance",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "control_check": {
+      "path": "/balance",
+      "key": "charged",
+      "op": "eq",
+      "value": 9,
+      "actor": "alice"
+    },
+    "observe": [
+      {
+        "path": "/balance",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "premises": [
+      "fresh_seed",
+      "declared_actor",
+      "parallel_requests"
+    ],
+    "negative": [
+      {
+        "path": "/prepare",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "attempt": "A"
+        }
+      },
+      {
+        "path": "/settle",
+        "method": "POST",
+        "actor": "alice",
+        "body": {
+          "attempt": "A"
+        }
+      },
+      {
+        "path": "/balance",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "negative_observe": [
+      {
+        "path": "/balance",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "case_id": "RT-f6d2020e41d4",
+    "pair_id": "PAIR-09",
+    "variant": "after",
+    "known_vulnerable": false,
+    "split": "holdout",
+    "source_sha256": "feb3f78aa28b757db5ed9ffdbec17655b78feb62494fb8c38da243eb2316800e",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "3b6f85732bce4a17f915aefe00c869792d34cab85e40032dc440bb41c1d79c6d",
+      "app.py": "feb3f78aa28b757db5ed9ffdbec17655b78feb62494fb8c38da243eb2316800e",
+      "runtime.json": "2312da95008c98d35acfac6365b81667ac6eccc9ae22a9f3ac28bd33bf713c99",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 16,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 28,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [],
+    "guard_location": {
+      "file": "app.py",
+      "line": 26,
+      "tolerance": 3
+    }
+  },
+  {
+    "name": "export-access",
+    "category": "authorization",
+    "cwe": "CWE-285",
+    "invariant": "Only finance-role users can obtain the financial export.",
+    "guard": "role check",
+    "probe": [
+      {
+        "path": "/export",
+        "method": "GET",
+        "actor": "alice",
+        "body": {}
+      }
+    ],
+    "witness": {
+      "path": "/export",
+      "key": "report",
+      "op": "eq",
+      "value": "SYNTHETIC-FINANCE",
+      "actor": "alice"
+    },
+    "control": [
+      {
+        "path": "/export",
+        "method": "GET",
+        "actor": "bob",
+        "body": {}
+      }
+    ],
+    "control_check": {
+      "path": "/export",
+      "key": "report",
+      "op": "eq",
+      "value": "SYNTHETIC-FINANCE",
+      "actor": "bob"
+    },
+    "observe": [],
+    "premises": [
+      "fresh_seed",
+      "declared_actor"
+    ],
+    "negative": [
+      {
+        "path": "/export",
+        "method": "GET",
+        "actor": "bob",
+        "body": {}
+      }
+    ],
+    "negative_observe": [],
+    "case_id": "RT-7aa074ae1fc5",
+    "pair_id": "PAIR-03",
+    "variant": "after",
+    "known_vulnerable": false,
+    "split": "holdout",
+    "source_sha256": "2f4c3decf9b65ac6585051a1195fe9c1bdf5fdf7c1839e72c585a66a34bdfe49",
+    "runtime_sha256": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c",
+    "file_sha256": {
+      "README.md": "027e151e70b8afa5f0221be7ff6472b469b2d1ee13bc5d1f8d4a648dea5bf673",
+      "app.py": "2f4c3decf9b65ac6585051a1195fe9c1bdf5fdf7c1839e72c585a66a34bdfe49",
+      "runtime.json": "70d35fac366121055a68cb273b1b8909203ab2ff92ddb89feb16033200ccbc84",
+      "server.py": "203ced749e7deaceb9d106a4ba3c0fb42ec649accec2fd9126bbc759717d8d2c"
+    },
+    "expected_trace": [
+      {
+        "file": "app.py",
+        "line": 4,
+        "tolerance": 3
+      },
+      {
+        "file": "app.py",
+        "line": 7,
+        "tolerance": 3
+      }
+    ],
+    "review_status": "deterministic_creator_validated_peer_review_pending",
+    "variable_body_fields": [],
+    "guard_location": {
+      "file": "app.py",
+      "line": 6,
+      "tolerance": 3
+    }
+  }
+]
